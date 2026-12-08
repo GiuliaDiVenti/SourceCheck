@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SourceCheck">
+<meta name="theme-color" content="#F4F6F9">
+<title>SourceCheck</title>
+<meta name="claude:search" content="Clickable mobile prototype of SourceCheck, a news fact-checker app. You paste a link, tap Check and see a verdict with a list of sources and their reliability, or an error screen if the link cannot be checked. Clean light interface with deep blue buttons, green and amber badges. Also called a clickable mockup or usability test prototype.">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900}
+@font-face{font-family:Icons;src:url(icons.woff2)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#F4F6F9;font-family:Inter,system-ui,sans-serif;color:#1B1F24;font-size:16px;line-height:24px;overflow:hidden}
+.ic{font-family:Icons;font-style:normal;font-variation-settings:'FILL' 0,'wght' 400;font-feature-settings:'liga';display:inline-block;line-height:1;font-size:24px;vertical-align:middle;-webkit-user-select:none;user-select:none}
+#app{position:relative;width:100%;height:100dvh;max-width:430px;margin:0 auto;background:#F4F6F9;overflow:hidden}
+@media (min-width:600px){
+  body{background:#DDE2EA;display:flex;align-items:center;justify-content:center}
+  #app{width:390px;height:844px;max-height:96vh;border-radius:32px;box-shadow:0 12px 40px rgba(31,58,95,.25)}
+}
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+.screen.on{display:block}
+.top{height:64px;padding:0 16px;display:flex;align-items:center;gap:8px}
+.top .back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-12px;cursor:pointer}
+.top h1{font-size:24px;line-height:32px;font-weight:600}
+.pad{padding:8px 16px 24px}
+.lab{font-size:20px;line-height:28px;font-weight:600;margin:24px 0 8px}
+.card{background:#fff;border-radius:12px}
+.btn{height:56px;border-radius:12px;background:#1F3A5F;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;width:100%;font:inherit;font-weight:600}
+.btn.off{opacity:.55}
+.seg{display:flex;background:#E6EAF0;border-radius:12px;padding:4px}
+.seg div{flex:1;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:#5A6472;cursor:pointer}
+.seg .on{background:#fff;color:#1F3A5F}
+.in{height:56px;padding:0 16px;display:flex;align-items:center;gap:12px;border:1px solid #C9D0DA}
+.in:focus-within{border-color:#1F3A5F;box-shadow:0 0 0 2px rgba(31,58,95,.2)}
+.in input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#1B1F24}
+.in input::placeholder{color:#7A8493}
+.in .x{color:#5A6472;cursor:pointer;visibility:hidden}
+.in.has .x{visibility:visible}
+.v{padding:24px}
+.v h2{font-size:32px;line-height:40px;font-weight:700;color:#1B7F4B;display:flex;align-items:center;gap:12px}
+.v h2 .ic{font-size:40px}
+.v.bad h2{color:#B3261E}
+.v p{color:#5A6472;margin-top:8px}
+.row{padding:16px;display:flex;align-items:center;gap:8px;margin-bottom:16px;min-height:88px;cursor:pointer}
+.row .m{flex:1}
+.row b{font-size:20px;line-height:28px;font-weight:600;display:block}
+.row .s{color:#5A6472}
+.bd{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 10px 2px 6px;border-radius:999px;font-weight:600;font-size:16px;line-height:24px}
+.bd .ic{font-size:20px}
+.hi{background:#E6F4EC;color:#1B7F4B}.me{background:#FBEFD9;color:#9A5B00}
+.tabs{display:flex;border-bottom:1px solid #C9D0DA}
+.tabs div{flex:1;height:48px;margin-bottom:-1px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:#5A6472;border-bottom:3px solid transparent;cursor:pointer}
+.tabs .on{color:#1F3A5F;border-bottom-color:#1F3A5F}
+.warn{background:#FBEFD9;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.warn .ic{font-size:40px;color:#9A5B00}
+.warn b{font-size:24px;line-height:32px;font-weight:600}
+.warn span{color:#43474E}
+.tip{display:flex;gap:12px;padding:16px;align-items:flex-start}
+.tip .ic{color:#1F3A5F}
+.tip b{display:block;font-weight:600}
+.tip span{color:#5A6472}
+.sc{padding:16px;margin-bottom:16px}
+.sc small{display:block;color:#5A6472;font-size:14px;line-height:20px;font-weight:600}
+.sc b{display:block;font-size:18px;line-height:26px;font-weight:600;margin:2px 0 4px}
+.sc .u{color:#5A6472;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.dt h2{font-size:24px;line-height:32px;font-weight:600}
+.dt .lab{font-size:16px;line-height:24px;color:#5A6472;font-weight:600;margin:20px 0 4px}
+.dt p{color:#1B1F24}
+.lnk{display:flex;align-items:center;gap:8px;color:#1F3A5F;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.err{background:#FBE9E7;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.err .ic{font-size:40px;color:#B3261E}
+.err b{font-size:24px;line-height:32px;font-weight:600}
+.err span{color:#43474E}
+#toast{position:absolute;left:16px;right:16px;bottom:24px;background:#1B1F24;color:#fff;border-radius:12px;padding:14px 16px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:5}
+#toast.show{opacity:1;transform:none}
+
+/* header: back arrow row, title aligned left (guide: title 24 semibold) */
+.top{height:auto;flex-wrap:wrap;padding:0 16px;gap:0;align-items:flex-start}
+.top .back{width:44px;height:44px;margin-left:-12px}
+.top .brand{width:100%;height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#5A6472}
+.top h1{width:100%;margin:0 0 8px}
+.in input{font-size:16px}
+.warn{background:#fff}
+.warn .ic{color:#5A6472}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Screen 1: input -->
+  <div class="screen on" id="s-input">
+    <div class="top"><div class="brand"></div><h1>Check a news story</h1></div>
+    <div class="pad">
+      <div class="tabs">
+        <div class="on"><i class="ic">link</i>Link</div>
+        <div id="tab-shot"><i class="ic">image</i>Screenshot</div>
+      </div>
+      <div class="lab">Paste the news link here</div>
+      <div class="card in" id="field">
+        <i class="ic">link</i>
+        <input id="url" type="url" inputmode="url" placeholder="Paste a link" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <i class="ic x" id="clear">cancel</i>
+      </div>
+      <button class="btn off" id="check" style="margin-top:32px"><i class="ic" id="check-ic">search</i><span id="check-tx">Check</span></button>
+    </div>
+  </div>
+
+  <!-- Screen 2: verdict -->
+  <div class="screen" id="s-verdict">
+    <div class="top"><div class="back" data-back><i class="ic">arrow_back</i></div><h1>Check a news story</h1></div>
+    <div class="pad">
+      <div class="card v"><h2 id="v-title"></h2><p id="v-sub"></p></div>
+      <div class="lab" style="margin-top:32px">Sources</div>
+      <div id="v-list"></div>
+    </div>
+  </div>
+
+  <!-- Screen 3a: not enough information -->
+  <div class="screen" id="s-error">
+    <div class="top"><div class="back" data-back><i class="ic">arrow_back</i></div><h1>Check a news story</h1></div>
+    <div class="pad">
+      <div class="warn"><i class="ic">help</i><b>Not enough information to verify this news</b><span>We opened the page, but we found no sources that confirm or contradict it.</span></div>
+      <div class="card tip"><i class="ic">block</i><div><b>What you can do</b><span>Don't share it unless another source confirms it.</span></div></div>
+      <button class="btn" id="another" style="margin-top:24px"><i class="ic">search</i>Check another link</button>
+    </div>
+  </div>
+
+  <!-- Screen 3b: page could not be opened -->
+  <div class="screen" id="s-open">
+    <div class="top"><div class="back" data-back><i class="ic">arrow_back</i></div><h1>Check a news story</h1></div>
+    <div class="pad">
+      <div class="err"><i class="ic">error</i><b>We could not check this link</b><span>The page could not be opened. Check the link and try again.</span></div>
+      <button class="btn" id="retry"><i class="ic">refresh</i>Try again</button>
+    </div>
+  </div>
+
+  <!-- Screen 4: source detail -->
+  <div class="screen" id="s-src">
+    <div class="top"><div class="back" id="back-src"><i class="ic">arrow_back</i></div><h1>Source</h1></div>
+    <div class="pad dt">
+      <div class="card" style="padding:24px">
+        <h2 id="sd-name"></h2>
+        <span class="bd" id="sd-bd"></span>
+        <div class="lab">What it says</div><p id="sd-sum"></p>
+        <div class="lab">Why this reliability</div><p id="sd-why"></p>
+        <div class="lab">Original page</div><div class="lnk" id="sd-link"><i class="ic">open_in_new</i><span id="sd-url"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Not available in this prototype</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var screens = {input:$('s-input'), verdict:$('s-verdict'), error:$('s-error'), open:$('s-open'), src:$('s-src')};
+  var SETS = {
+    true:{h:'',t:'Likely true',i:'check_circle',sub:'The studio and a news site confirm it.',bad:false,src:[
+      {n:'Redline Studio blog', d:'Official site of the developer', c:'hi', ic:'check_circle', l:'High reliability', s:'The studio\'s own post gives the release date of Turbo Circuit: next month.', w:'It is the studio that makes the game.', u:'redlinestudio.example/blog/turbo-circuit-date'},
+      {n:'Pixelgazette', d:'News site with its own editors', c:'hi', ic:'check_circle', l:'High reliability', s:'Reports the same date and links the studio\'s post.', w:'Named journalists who check before publishing.', u:'pixelgazette.example/turbo-circuit-release'},
+      {n:'Turbo Circuit fan forum', d:'Forum of fans', c:'me', ic:'info', l:'Medium reliability', s:'Players talk about it. Some link the studio\'s post, others just repeat the date.', w:'Good to follow the talk, but anyone can post.', u:'fanforum.example/turbo-circuit/date'}]},
+    viral:{h:''}
+  };
+  var SRC = SETS.true.src;
+  function renderVerdict(k, link){
+    var d = SETS[k]; SRC = d.src;
+    
+    document.querySelector('#s-verdict .v').classList.toggle('bad', d.bad);
+    $('v-title').innerHTML = '<i class="ic">'+d.i+'</i>'+d.t; $('v-sub').textContent = d.sub;
+    $('v-list').innerHTML = d.src.map(function(x,i){ return '<div class="card row" data-src="'+i+'"><div class="m"><b>'+x.n+'</b><span class="s">'+x.d+'</span><br><span class="bd '+x.c+'"><i class="ic">'+x.ic+'</i>'+x.l+'</span></div><i class="ic" style="color:#5A6472">chevron_right</i></div>'; }).join('');
+    $('v-list').querySelectorAll('[data-src]').forEach(function(el){ el.addEventListener('click', function(){ openSrc(+el.getAttribute('data-src')); }); });
+  }
+  function openSrc(i){
+    var d = SRC[i];
+    $('sd-name').textContent = d.n; $('sd-sum').textContent = d.s; $('sd-why').textContent = d.w; $('sd-url').textContent = d.u;
+    $('sd-bd').className = 'bd ' + d.c; $('sd-bd').innerHTML = '<i class="ic">' + d.ic + '</i>' + d.l;
+    show('src');
+  }
+  var url = $('url'), field = $('field'), check = $('check'), busy = false, tt;
+
+  function show(name){
+    for (var k in screens) screens[k].classList.toggle('on', k===name);
+    screens[name].scrollTop = 0;
+  }
+  function toast(){
+    var t = $('toast'); t.classList.add('show'); clearTimeout(tt);
+    tt = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+  function sync(){
+    var has = url.value.trim().length > 0;
+    field.classList.toggle('has', has);
+    check.classList.toggle('off', !has);
+  }
+  // Rule of the prototype: a link containing "viral" fails (Task 3); any other link gives the verdict (Task 1).
+  function run(){
+    if (busy) return;
+    var v = url.value.trim();
+    if (!v) return;
+    busy = true;
+    $('check-ic').textContent = 'hourglass_empty';
+    $('check-tx').textContent = 'Checking…';
+    url.blur();
+    setTimeout(function(){
+      busy = false;
+      $('check-ic').textContent = 'search';
+      $('check-tx').textContent = 'Check';
+      if (/viral/i.test(v)) show('error'); else if (/broken/i.test(v)) show('open'); else { renderVerdict('true', v); show('verdict'); }
+    }, 900);
+  }
+
+  url.addEventListener('input', sync);
+  url.addEventListener('keydown', function(e){ if (e.key==='Enter') run(); });
+  check.addEventListener('click', run);
+  $('clear').addEventListener('click', function(){ url.value=''; sync(); url.focus(); });
+  $('tab-shot').addEventListener('click', toast);
+  $('back-src').addEventListener('click', function(){ show('verdict'); });
+  $('sd-link').addEventListener('click', toast);
+  $('another').addEventListener('click', function(){ show('input'); });
+  document.querySelectorAll('[data-back]').forEach(function(el){ el.addEventListener('click', function(){ show('input'); }); });
+  $('retry').addEventListener('click', function(){ show('input'); });
+  renderVerdict('true','');
+  sync();
+})();
+</script>
+</body>
+</html>
